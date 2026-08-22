@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Central - Ultimate Learning Management Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        },
+                        jp: '#ef4444',
+                        en: '#3b82f6',
+                        tka: '#8b5cf6',
+                        snbt: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(71, 85, 105, 1);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .light .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row transition-colors duration-200" id="appBody">
+
+    <!-- Mobile Header -->
+    <header class="md:hidden flex items-center justify-between p-4 bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-500 to-indigo-600 flex items-center justify-center font-bold text-white shadow-lg">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <span class="font-bold text-lg tracking-wide bg-gradient-to-r from-brand-400 to-indigo-400 bg-clip-text text-transparent">Habit Traker By:Ren</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button id="themeToggleMobile" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <button id="mobileMenuBtn" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900/95 backdrop-blur-md border-r border-slate-800 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col justify-between">
+        <div class="p-5">
+            <!-- Brand Logo -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-500 to-indigo-600 flex items-center justify-center font-extrabold text-white text-xl shadow-lg shadow-brand-500/20">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg tracking-wide text-white">Habit Traker</h1>
+                        <p class="text-xs text-slate-400">Yang Penting Konsisten, Well</p>
+                    </div>
+                </div>
+                <button id="closeMobileMenu" class="md:hidden text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-1.5 overflow-y-auto max-h-[calc(100vh-220px)] pr-1">
+                <button data-page="dashboard" class="nav-btn active flex items-center space-x-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <i class="fa-solid fa-house w-5 text-center text-brand-400"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button data-page="tka" class="nav-btn flex items-center space-x-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-book-bookmark w-5 text-center text-purple-400"></i>
+                    <span>TKA Master</span>
+                </button>
+                <button data-page="japanese" class="nav-btn flex items-center space-x-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <span class="w-5 text-center text-base">🇯🇵</span>
+                    <span>Japanese / JLPT</span>
+                </button>
+                <button data-page="snbt" class="nav-btn flex items-center space-x-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-pen-to-square w-5 text-center text-emerald-400"></i>
+                    <span>SNBT Prep</span>
+                </button>
+                <button data-page="english" class="nav-btn flex items-center space-x-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <span class="w-5 text-center text-base">🇬🇧</span>
+                    <span>English (0 to C2)</span>
+                </button>
+                <button data-page="calendar" class="nav-btn flex items-center space-x-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-regular fa-calendar-days w-5 text-center text-amber-400"></i>
+                    <span>Calendar & Log</span>
+                </button>
+                <button data-page="goals" class="nav-btn flex items-center space-x-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-bullseye w-5 text-center text-rose-400"></i>
+                    <span>Daily Goals</span>
+                </button>
+                <button data-page="custom-materials" class="nav-btn flex items-center space-x-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-folder-plus w-5 text-center text-cyan-400"></i>
+                    <span>Custom Materials</span>
+                </button>
+                <button data-page="statistics" class="nav-btn flex items-center space-x-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-indigo-400"></i>
+                    <span>Statistics</span>
+                </button>
+                <button data-page="settings" class="nav-btn flex items-center space-x-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-gear w-5 text-center text-slate-400"></i>
+                    <span>Settings & Backup</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="p-4 border-t border-slate-800/80 bg-slate-900/60">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center font-bold text-slate-200">
+                        <i class="fa-solid fa-user text-xs"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-200">Learner Admin</p>
+                        <p class="text-[10px] text-slate-400">Active Study Session</p>
+                    </div>
+                </div>
+                <button id="themeToggleDesktop" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 md:ml-64 p-4 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full min-h-screen">
+
+        <!-- Global Banner Header / Filter Bar -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl" id="currentPageIcon">🏠</span>
+                <div>
+                    <h2 class="text-xl font-bold text-white tracking-wide" id="currentPageTitle">Dashboard Overview</h2>
+                    <p class="text-xs text-slate-400" id="currentPageSub">Welcome back! Track your study metrics & daily objectives.</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="relative min-w-[200px]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-500"></i>
+                    <input type="text" id="globalSearchInput" placeholder="Search topics, kanji..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-brand-500 transition-colors">
+                </div>
+                <select id="globalStatusFilter" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                    <option value="ALL">All Status</option>
+                    <option value="NOT_STARTED">Not Started</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="COMPLETED">Completed</option>
+                </select>
+                <button id="quickGoalBtn" class="bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl flex items-center space-x-1.5 transition-all shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>Add Goal</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- PAGE CONTENT SECTIONS -->
+
+        <!-- 1. DASHBOARD PAGE -->
+        <section id="page-dashboard" class="page-section space-y-6">
+            
+            <!-- Top Metric Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Streak Card -->
+                <div class="glass-card p-5 rounded-2xl relative overflow-hidden group border border-amber-500/20">
+                    <div class="absolute -right-4 -bottom-4 text-amber-500/10 text-8xl group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-amber-400 uppercase tracking-wider">Current Streak</span>
+                        <span class="p-2 rounded-xl bg-amber-500/10 text-amber-400 text-xs"><i class="fa-solid fa-fire"></i></span>
+                    </div>
+                    <div class="flex items-baseline space-x-2">
+                        <h3 class="text-3xl font-black text-white" id="dashCurrentStreak">0</h3>
+                        <span class="text-sm font-medium text-slate-400">Days</span>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800">
+                        <span>Best: <strong class="text-slate-200" id="dashBestStreak">0</strong> days</span>
+                        <span>Total: <strong class="text-slate-200" id="dashTotalDays">0</strong> log days</span>
+                    </div>
+                </div>
+
+                <!-- Kanji Metric Card -->
+                <div class="glass-card p-5 rounded-2xl relative overflow-hidden group border border-rose-500/20">
+                    <div class="absolute -right-4 -bottom-4 text-rose-500/10 text-8xl group-hover:scale-110 transition-transform">
+                        <span>🈶</span>
+                    </div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-rose-400 uppercase tracking-wider">Kanji Learned</span>
+                        <span class="p-2 rounded-xl bg-rose-500/10 text-rose-400 text-xs">N5-N1</span>
+                    </div>
+                    <div class="flex items-baseline space-x-2">
+                        <h3 class="text-3xl font-black text-white" id="dashKanjiCount">320</h3>
+                        <span class="text-xs text-slate-400">/ 2136</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+                        <div id="dashKanjiBar" class="bg-gradient-to-r from-rose-500 to-pink-500 h-full rounded-full transition-all duration-500" style="width: 15%"></div>
+                    </div>
+                </div>
+
+                <!-- Japanese Vocab Card -->
+                <div class="glass-card p-5 rounded-2xl relative overflow-hidden group border border-jp/20">
+                    <div class="absolute -right-4 -bottom-4 text-jp/10 text-8xl group-hover:scale-110 transition-transform">
+                        <span>🇯🇵</span>
+                    </div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-red-400 uppercase tracking-wider">Japanese Vocab</span>
+                        <span class="p-2 rounded-xl bg-red-500/10 text-red-400 text-xs">Words</span>
+                    </div>
+                    <div class="flex items-baseline space-x-2">
+                        <h3 class="text-3xl font-black text-white" id="dashJpVocabCount">1250</h3>
+                        <span class="text-xs text-slate-400">/ 10,000</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+                        <div id="dashJpVocabBar" class="bg-gradient-to-r from-red-500 to-rose-400 h-full rounded-full transition-all duration-500" style="width: 12.5%"></div>
+                    </div>
+                </div>
+
+                <!-- English Vocab Card -->
+                <div class="glass-card p-5 rounded-2xl relative overflow-hidden group border border-en/20">
+                    <div class="absolute -right-4 -bottom-4 text-en/10 text-8xl group-hover:scale-110 transition-transform">
+                        <span>🇬🇧</span>
+                    </div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">English Vocab</span>
+                        <span class="p-2 rounded-xl bg-blue-500/10 text-blue-400 text-xs">A1-C2</span>
+                    </div>
+                    <div class="flex items-baseline space-x-2">
+                        <h3 class="text-3xl font-black text-white" id="dashEnVocabCount">850</h3>
+                        <span class="text-xs text-slate-400">/ 5,000</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+                        <div id="dashEnVocabBar" class="bg-gradient-to-r from-blue-500 to-cyan-400 h-full rounded-full transition-all duration-500" style="width: 17%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Grid: Exams & Goals -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Upcoming Exams Section (2 Cols) -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-calendar-check text-brand-400 text-lg"></i>
+                            <h3 class="text-lg font-bold text-white">Upcoming Exams Countdown</h3>
+                        </div>
+                        <button id="addExamBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-xl border border-slate-700 flex items-center space-x-1 transition-all">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>Add Exam</span>
+                        </button>
+                    </div>
+
+                    <div id="examsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Exam Cards dynamically rendered -->
+                    </div>
+
+                    <!-- Overall Module Summaries -->
+                    <div class="glass-card p-5 rounded-2xl space-y-4 mt-6">
+                        <h4 class="font-bold text-sm text-slate-200 flex items-center space-x-2">
+                            <i class="fa-solid fa-bars-progress text-brand-400"></i>
+                            <span>All Progress</span>
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+                                <p class="text-xs text-slate-400 font-medium">TKA Master</p>
+                                <p class="text-xl font-extrabold text-purple-400 mt-1" id="dashTkaPercent">0%</p>
+                                <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2">
+                                    <div id="dashTkaBar" class="bg-purple-500 h-full rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+                                <p class="text-xs text-slate-400 font-medium">SNBT Prep</p>
+                                <p class="text-xl font-extrabold text-emerald-400 mt-1" id="dashSnbtPercent">0%</p>
+                                <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2">
+                                    <div id="dashSnbtBar" class="bg-emerald-500 h-full rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+                                <p class="text-xs text-slate-400 font-medium">Japanese & English</p>
+                                <p class="text-xl font-extrabold text-brand-400 mt-1" id="dashLangPercent">0%</p>
+                                <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2">
+                                    <div id="dashLangBar" class="bg-brand-500 h-full rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Daily Goals Sidebar (1 Col) -->
+                <div class="glass-card p-5 rounded-2xl space-y-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-list-check text-rose-400"></i>
+                                <h3 class="text-base font-bold text-white">Today's Objectives</h3>
+                            </div>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-400 font-semibold" id="goalsDoneCount">0/0 Done</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3">Completing at least 1 objective updates your daily streak!</p>
+                        
+                        <div id="dashGoalsList" class="space-y-2.5 max-h-[350px] overflow-y-auto pr-1">
+                            <!-- Dynamic Goals items -->
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+                        <button id="addGoalDashBtn" class="text-xs w-full bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-xl font-medium border border-slate-700 transition-colors">
+                            + Add New Daily Goal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TKA PAGE -->
+        <section id="page-tka" class="page-section hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-purple-500/20">
+                <div>
+                    <span class="text-xs uppercase tracking-wider font-semibold text-purple-400">Tes Kemampuan Akademik</span>
+                    <h2 class="text-2xl font-extrabold text-white mt-1">📚 TKA Master Curriculum</h2>
+                    <p class="text-xs text-slate-400 mt-1">Lengkap dengan Mapel Wajib (B. Indo, Math, B. Ing) dan Soshum (Sosiologi, Ekonomi).</p>
+                </div>
+                <div class="flex items-center space-x-4 bg-slate-900/80 px-4 py-3 rounded-xl border border-slate-800">
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold">TKA Mastery</p>
+                        <p class="text-xl font-black text-purple-400" id="tkaPagePercent">0%</p>
+                    </div>
+                    <div class="w-24 bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                        <div id="tkaPageBar" class="bg-purple-500 h-full rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject Tabs -->
+            <div class="flex overflow-x-auto space-x-2 pb-2 border-b border-slate-800" id="tkaTabs">
+                <button data-sub="b_indo" class="tka-tab-btn active px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all bg-purple-600 text-white">Bahasa Indonesia</button>
+                <button data-sub="matematika" class="tka-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Matematika</button>
+                <button data-sub="b_inggris" class="tka-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Bahasa Inggris</button>
+                <button data-sub="sosiologi" class="tka-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Sosiologi</button>
+                <button data-sub="ekonomi" class="tka-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Ekonomi</button>
+            </div>
+
+            <!-- TKA Items Container -->
+            <div id="tkaItemsContainer" class="space-y-3">
+                <!-- Topics rendered via JS -->
+            </div>
+        </section>
+
+        <!-- 3. JAPANESE / JLPT PAGE -->
+        <section id="page-japanese" class="page-section hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-rose-500/20">
+                <div>
+                    <span class="text-xs uppercase tracking-wider font-semibold text-rose-400">日本語学習 Roadmap</span>
+                    <h2 class="text-2xl font-extrabold text-white mt-1">🇯🇵 Japanese & JLPT (N5 – N1)</h2>
+                    <p class="text-xs text-slate-400 mt-1">Hiragana ➔ Katakana ➔ Minna no Nihongo (1-50) ➔ JLPT N5, N4, N3, N2, N1 Mastery.</p>
+                </div>
+                <div class="flex items-center space-x-4 bg-slate-900/80 px-4 py-3 rounded-xl border border-slate-800">
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold">Japanese Progress</p>
+                        <p class="text-xl font-black text-rose-400" id="jpPagePercent">0%</p>
+                    </div>
+                    <div class="w-24 bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                        <div id="jpPageBar" class="bg-rose-500 h-full rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trackers Counters Editable Box -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 font-medium">Kanji Learned</p>
+                        <div class="flex items-center space-x-1 mt-1">
+                            <input type="number" id="jpKanjiInput" class="w-20 bg-slate-950 border border-slate-800 text-lg font-bold text-white px-2 py-0.5 rounded focus:border-rose-500 focus:outline-none">
+                            <span class="text-xs text-slate-500">/ 2136</span>
+                        </div>
+                    </div>
+                    <span class="text-2xl">🈶</span>
+                </div>
+                <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 font-medium">Vocabulary Learned</p>
+                        <div class="flex items-center space-x-1 mt-1">
+                            <input type="number" id="jpVocabInput" class="w-20 bg-slate-950 border border-slate-800 text-lg font-bold text-white px-2 py-0.5 rounded focus:border-rose-500 focus:outline-none">
+                            <span class="text-xs text-slate-500">/ 10000</span>
+                        </div>
+                    </div>
+                    <span class="text-2xl">📖</span>
+                </div>
+                <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 font-medium">Minna Lessons Completed</p>
+                        <p class="text-lg font-bold text-rose-400 mt-1" id="minnaCompletedBadge">0 / 50</p>
+                    </div>
+                    <span class="text-2xl">📚</span>
+                </div>
+                <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 font-medium">Current Target</p>
+                        <p class="text-base font-bold text-amber-400 mt-1">JLPT N4 Exam</p>
+                    </div>
+                    <span class="text-2xl">🎯</span>
+                </div>
+            </div>
+
+            <!-- Tabs for Japanese Modules -->
+            <div class="flex overflow-x-auto space-x-2 pb-2 border-b border-slate-800" id="jpTabs">
+                <button data-sub="hiragana" class="jp-tab-btn active px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-rose-600 text-white transition-all">Hiragana</button>
+                <button data-sub="katakana" class="jp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Katakana</button>
+                <button data-sub="minna" class="jp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Minna no Nihongo (1-50)</button>
+                <button data-sub="n5" class="jp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">JLPT N5</button>
+                <button data-sub="n4" class="jp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">JLPT N4</button>
+                <button data-sub="n3" class="jp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">JLPT N3</button>
+                <button data-sub="n2" class="jp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">JLPT N2</button>
+                <button data-sub="n1" class="jp-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">JLPT N1</button>
+            </div>
+
+            <!-- Japanese Content Area -->
+            <div id="jpItemsContainer" class="space-y-3">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- 4. SNBT PAGE -->
+        <section id="page-snbt" class="page-section hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-emerald-500/20">
+                <div>
+                    <span class="text-xs uppercase tracking-wider font-semibold text-emerald-400">Seleksi Nasional Berbasis Tes</span>
+                    <h2 class="text-2xl font-extrabold text-white mt-1">📝 SNBT Prep Roadmap</h2>
+                    <p class="text-xs text-slate-400 mt-1">Penalaran Umum, PPU, PBM, PK, Literasi B. Indo & B. Inggris.</p>
+                </div>
+                <div class="flex items-center space-x-4 bg-slate-900/80 px-4 py-3 rounded-xl border border-slate-800">
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold">SNBT Readiness</p>
+                        <p class="text-xl font-black text-emerald-400" id="snbtPagePercent">0%</p>
+                    </div>
+                    <div class="w-24 bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                        <div id="snbtPageBar" class="bg-emerald-500 h-full rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SNBT Tabs -->
+            <div class="flex overflow-x-auto space-x-2 pb-2 border-b border-slate-800" id="snbtTabs">
+                <button data-sub="pu" class="snbt-tab-btn active px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-emerald-600 text-white transition-all">Penalaran Umum</button>
+                <button data-sub="ppu" class="snbt-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Pengetahuan & P. Umum</button>
+                <button data-sub="pbm" class="snbt-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Pemahaman Bacaan & Menulis</button>
+                <button data-sub="pk" class="snbt-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Pengetahuan Kuantitatif</button>
+                <button data-sub="lit_indo" class="snbt-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Literasi Bahasa Indonesia</button>
+                <button data-sub="lit_ing" class="snbt-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">Literasi Bahasa Inggris</button>
+            </div>
+
+            <!-- SNBT Items Container -->
+            <div id="snbtItemsContainer" class="space-y-3">
+                <!-- Dynamic rendering -->
+            </div>
+        </section>
+
+        <!-- 5. ENGLISH PAGE -->
+        <section id="page-english" class="page-section hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-blue-500/20">
+                <div>
+                    <span class="text-xs uppercase tracking-wider font-semibold text-blue-400">English Fluency Mastery</span>
+                    <h2 class="text-2xl font-extrabold text-white mt-1">🇬🇧 English Zero to CEFR C2</h2>
+                    <p class="text-xs text-slate-400 mt-1">Complete roadmap from Basic Pronunciation, A1-C2 Levels, to TOEFL, IELTS & TOEIC Exam Prep.</p>
+                </div>
+                <div class="flex items-center space-x-4 bg-slate-900/80 px-4 py-3 rounded-xl border border-slate-800">
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold">English Progress</p>
+                        <p class="text-xl font-black text-blue-400" id="enPagePercent">0%</p>
+                    </div>
+                    <div class="w-24 bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                        <div id="enPageBar" class="bg-blue-500 h-full rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- English Vocab Editable Card -->
+            <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex items-center justify-between max-w-md">
+                <div>
+                    <p class="text-xs text-slate-400 font-medium">English Vocab Words Mastered</p>
+                    <div class="flex items-center space-x-1 mt-1">
+                        <input type="number" id="enVocabInput" class="w-24 bg-slate-950 border border-slate-800 text-lg font-bold text-white px-2 py-0.5 rounded focus:border-blue-500 focus:outline-none">
+                        <span class="text-xs text-slate-500">/ 5000 Target</span>
+                    </div>
+                </div>
+                <span class="text-3xl">🔤</span>
+            </div>
+
+            <!-- English Subtabs -->
+            <div class="flex overflow-x-auto space-x-2 pb-2 border-b border-slate-800" id="enTabs">
+                <button data-sub="zero" class="en-tab-btn active px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-blue-600 text-white transition-all">Zero / Basic</button>
+                <button data-sub="a1" class="en-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">A1 Beginner</button>
+                <button data-sub="a2" class="en-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">A2 Elementary</button>
+                <button data-sub="b1" class="en-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">B1 Intermediate</button>
+                <button data-sub="b2" class="en-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">B2 Upper Inter</button>
+                <button data-sub="c1" class="en-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">C1 Advanced</button>
+                <button data-sub="c2" class="en-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800 transition-all">C2 Proficient</button>
+                <button data-sub="exams" class="en-tab-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap text-amber-400 hover:bg-slate-800 transition-all">TOEFL / IELTS / TOEIC</button>
+            </div>
+
+            <!-- English Content Area -->
+            <div id="enItemsContainer" class="space-y-3">
+                <!-- Dynamic render -->
+            </div>
+        </section>
+
+        <!-- 6. CALENDAR PAGE -->
+        <section id="page-calendar" class="page-section hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-white">📅 Study Activity Calendar</h2>
+                    <p class="text-xs text-slate-400 mt-1">Track daily study consistency, completed items, and streak progress heatmap.</p>
+                </div>
+                <button id="manualLogBtn" class="bg-brand-600 hover:bg-brand-500 text-white text-xs px-4 py-2 rounded-xl font-semibold transition-all">
+                    + Log Manual Study Session
+                </button>
+            </div>
+
+            <!-- Calendar & Heatmap View -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 glass-card p-5 rounded-2xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-200 text-base" id="calendarMonthLabel">Month Year</h3>
+                        <div class="flex space-x-2">
+                            <button id="prevMonthBtn" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button id="nextMonthBtn" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Days of Week Header -->
+                    <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-400 border-b border-slate-800 pb-2">
+                        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                    </div>
+
+                    <!-- Calendar Grid -->
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 min-h-[280px]">
+                        <!-- Dynamic Calendar cells -->
+                    </div>
+                </div>
+
+                <!-- Day Log Info Card -->
+                <div class="glass-card p-5 rounded-2xl space-y-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-200 text-base flex items-center space-x-2">
+                            <i class="fa-solid fa-clock-rotate-left text-brand-400"></i>
+                            <span id="selectedDateTitle">Log Details</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-1" id="selectedDateSubtitle">Select a day on the calendar to view log details.</p>
+
+                        <div id="dayLogDetails" class="mt-4 space-y-3">
+                            <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-800">
+                                <span class="text-xs text-slate-400">Study Sessions Logged</span>
+                                <p class="text-lg font-bold text-white mt-0.5" id="logSessionsVal">0 Sessions</p>
+                            </div>
+                            <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-800">
+                                <span class="text-xs text-slate-400">Materials Completed Today</span>
+                                <p class="text-lg font-bold text-emerald-400 mt-0.5" id="logItemsVal">0 Checklists</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-center space-x-3 text-xs text-amber-300">
+                        <i class="fa-solid fa-lightbulb text-base"></i>
+                        <span>Checking off any material checklist automatically updates today's log!</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. DAILY GOALS PAGE -->
+        <section id="page-goals" class="page-section hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-rose-500/20">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-white">🎯 Daily Goals Command</h2>
+                    <p class="text-xs text-slate-400 mt-1">Set targets across TKA, SNBT, Japanese, English, Kanji, & Vocab daily.</p>
+                </div>
+                <button id="addGoalMainBtn" class="bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold shadow-lg shadow-rose-500/20 transition-all">
+                    + Create Daily Target
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Active Goals List -->
+                <div class="glass-card p-5 rounded-2xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-200 text-base">Active Target List</h3>
+                        <span class="text-xs font-semibold text-brand-400" id="mainGoalsRatio">0/0 Completed</span>
+                    </div>
+                    <div id="mainGoalsList" class="space-y-3">
+                        <!-- Dynamic list -->
+                    </div>
+                </div>
+
+                <!-- Goal Preset Quick Add -->
+                <div class="glass-card p-5 rounded-2xl space-y-4">
+                    <h3 class="font-bold text-slate-200 text-base">Quick Presets Add</h3>
+                    <p class="text-xs text-slate-400">Click any standard study target to instantly add it to today's goals:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="goalPresets">
+                        <button data-preset="20 Kanji" class="preset-btn text-left p-3 bg-slate-900/80 hover:bg-slate-800 rounded-xl border border-slate-800 transition-colors text-xs text-slate-200 font-medium">
+                            🈶 Learn 20 Kanji
+                        </button>
+                        <button data-preset="30 Japanese Vocabulary" class="preset-btn text-left p-3 bg-slate-900/80 hover:bg-slate-800 rounded-xl border border-slate-800 transition-colors text-xs text-slate-200 font-medium">
+                            🇯🇵 30 Japanese Vocab
+                        </button>
+                        <button data-preset="20 English Vocabulary" class="preset-btn text-left p-3 bg-slate-900/80 hover:bg-slate-800 rounded-xl border border-slate-800 transition-colors text-xs text-slate-200 font-medium">
+                            🇬🇧 20 English Vocab
+                        </button>
+                        <button data-preset="1 Japanese Grammar Topic" class="preset-btn text-left p-3 bg-slate-900/80 hover:bg-slate-800 rounded-xl border border-slate-800 transition-colors text-xs text-slate-200 font-medium">
+                            📖 1 Japanese Grammar Topic
+                        </button>
+                        <button data-preset="1 English Grammar Topic" class="preset-btn text-left p-3 bg-slate-900/80 hover:bg-slate-800 rounded-xl border border-slate-800 transition-colors text-xs text-slate-200 font-medium">
+                            📝 1 English Grammar Topic
+                        </button>
+                        <button data-preset="1 TKA Topic Practice" class="preset-btn text-left p-3 bg-slate-900/80 hover:bg-slate-800 rounded-xl border border-slate-800 transition-colors text-xs text-slate-200 font-medium">
+                            📚 1 TKA Topic Practice
+                        </button>
+                        <button data-preset="1 SNBT Practice Module" class="preset-btn text-left p-3 bg-slate-900/80 hover:bg-slate-800 rounded-xl border border-slate-800 transition-colors text-xs text-slate-200 font-medium">
+                            ✏️ 1 SNBT Practice Module
+                        </button>
+                        <button data-preset="Minna no Nihongo 1 Lesson" class="preset-btn text-left p-3 bg-slate-900/80 hover:bg-slate-800 rounded-xl border border-slate-800 transition-colors text-xs text-slate-200 font-medium">
+                            🌸 Minna no Nihongo 1 Lesson
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. CUSTOM MATERIALS PAGE -->
+        <section id="page-custom-materials" class="page-section hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-cyan-500/20">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-white">➕ Custom Study Materials</h2>
+                    <p class="text-xs text-slate-400 mt-1">Add custom topics with full 3-checklist functionality (Materi, Contoh Soal, Latihan Soal).</p>
+                </div>
+                <button id="addCustomMaterialBtn" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-4 py-2.5 rounded-xl font-bold transition-all shadow-md shadow-cyan-500/20">
+                    + Add New Custom Topic
+                </button>
+            </div>
+
+            <div id="customMaterialsContainer" class="space-y-3">
+                <!-- Custom topics rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- 9. STATISTICS PAGE -->
+        <section id="page-statistics" class="page-section hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl">
+                <h2 class="text-2xl font-extrabold text-white">📊 Study Analytics & Performance</h2>
+                <p class="text-xs text-slate-400 mt-1">Detailed statistics across all subject categories and progression rates.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Bar Chart -->
+                <div class="glass-card p-5 rounded-2xl space-y-3">
+                    <h3 class="font-bold text-slate-200 text-sm">Subject Completion (%)</h3>
+                    <div class="relative h-64">
+                        <canvas id="subjectChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Chart -->
+                <div class="glass-card p-5 rounded-2xl space-y-3">
+                    <h3 class="font-bold text-slate-200 text-sm">Overall Material Distribution</h3>
+                    <div class="relative h-64 flex items-center justify-center">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. SETTINGS & BACKUP PAGE -->
+        <section id="page-settings" class="page-section hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl">
+                <h2 class="text-2xl font-extrabold text-white">⚙️ Settings & Data Backup</h2>
+                <p class="text-xs text-slate-400 mt-1">Manage themes, export study data JSON, or reset progress safely.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Data Management -->
+                <div class="glass-card p-5 rounded-2xl space-y-4">
+                    <h3 class="font-bold text-slate-200 text-base border-b border-slate-800 pb-2">💾 Data Import / Export</h3>
+                    <p class="text-xs text-slate-400">Save all your checkboxes, streak counts, exams, goals, and custom materials to a JSON file or restore a backup.</p>
+                    
+                    <div class="flex flex-wrap gap-3">
+                        <button id="exportDataBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs px-4 py-2.5 rounded-xl border border-slate-700 font-semibold flex items-center space-x-2 transition-all">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Export Backup (JSON)</span>
+                        </button>
+                        
+                        <label class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs px-4 py-2.5 rounded-xl border border-slate-700 font-semibold flex items-center space-x-2 cursor-pointer transition-all">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>Import Backup</span>
+                            <input type="file" id="importFileInput" accept=".json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Reset Options -->
+                <div class="glass-card p-5 rounded-2xl space-y-4 border border-rose-500/20">
+                    <h3 class="font-bold text-rose-400 text-base border-b border-slate-800 pb-2">⚠️ Danger Zone</h3>
+                    <p class="text-xs text-slate-400">Reset specific modules or clear all progress data. This action cannot be undone unless you have a backup.</p>
+
+                    <div class="flex flex-wrap gap-3">
+                        <button id="resetTkaBtn" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs px-3.5 py-2 rounded-xl font-semibold transition-all">Reset TKA</button>
+                        <button id="resetJpBtn" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs px-3.5 py-2 rounded-xl font-semibold transition-all">Reset Japanese</button>
+                        <button id="resetSnbtBtn" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs px-3.5 py-2 rounded-xl font-semibold transition-all">Reset SNBT</button>
+                        <button id="resetEnBtn" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs px-3.5 py-2 rounded-xl font-semibold transition-all">Reset English</button>
+                        <button id="resetAllBtn" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-4 py-2 rounded-xl font-bold transition-all shadow-md shadow-rose-600/20">RESET ALL DATA</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DIALOGS -->
+    
+    <!-- Add Exam Modal -->
+    <div id="examModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md p-6 rounded-2xl space-y-4 border border-slate-700">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-white text-lg">Add Upcoming Exam</h3>
+                <button class="closeModalBtn text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="examForm" class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-400 font-medium block mb-1">Exam Name</label>
+                    <input type="text" id="examNameInput" required placeholder="e.g. JLPT N4 Exam" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs text-slate-400 font-medium block mb-1">Category</label>
+                        <select id="examCatInput" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                            <option value="JLPT">JLPT</option>
+                            <option value="TKA">TKA</option>
+                            <option value="SNBT">SNBT</option>
+                            <option value="TOEFL">TOEFL</option>
+                            <option value="IELTS">IELTS</option>
+                            <option value="TOEIC">TOEIC</option>
+                            <option value="Custom Test">Custom Test</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 font-medium block mb-1">Date</label>
+                        <input type="date" id="examDateInput" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-medium block mb-1">Target Score / Goal</label>
+                    <input type="text" id="examTargetInput" placeholder="e.g. Pass 120/180 points" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-medium block mb-1">Notes</label>
+                    <textarea id="examNotesInput" rows="2" placeholder="Exam room notes, materials needed..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500"></textarea>
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" class="closeModalBtn text-xs px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-medium">Cancel</button>
+                    <button type="submit" class="text-xs px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold">Save Exam</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Goal Modal -->
+    <div id="goalModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md p-6 rounded-2xl space-y-4 border border-slate-700">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-white text-lg">Add Daily Goal</h3>
+                <button class="closeModalBtn text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="goalForm" class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-400 font-medium block mb-1">Goal Objective Title</label>
+                    <input type="text" id="goalTitleInput" required placeholder="e.g. Complete 20 Japanese Vocab words" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" class="closeModalBtn text-xs px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-medium">Cancel</button>
+                    <button type="submit" class="text-xs px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">Add Target</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Custom Material Modal -->
+    <div id="customMatModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md p-6 rounded-2xl space-y-4 border border-slate-700">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-white text-lg">Create Custom Topic</h3>
+                <button class="closeModalBtn text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="customMatForm" class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-400 font-medium block mb-1">Material Topic Name</label>
+                    <input type="text" id="cmatName" required placeholder="e.g. Advanced Quantum Physics Ch 1" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs text-slate-400 font-medium block mb-1">Subject</label>
+                        <input type="text" id="cmatSubject" required placeholder="e.g. Physics" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 font-medium block mb-1">Category / Level</label>
+                        <input type="text" id="cmatLevel" placeholder="e.g. Advanced" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-medium block mb-1">Notes</label>
+                    <textarea id="cmatNotes" rows="2" placeholder="Key references, URLs, or details..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500"></textarea>
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" class="closeModalBtn text-xs px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-medium">Cancel</button>
+                    <button type="submit" class="text-xs px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold">Create Topic</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- APPLICATION LOGIC SCRIPT -->
+    <script>
+
+        // 1. DATASETS DEFINITIONS (Full real roadmaps as specified)
+        
+        // TKA DATASET
+        const TKA_DATA = {
+            b_indo: [
+                "Teks Informasi", "Teks Argumentasi", "Teks Eksposisi", "Teks Deskripsi", "Teks Narasi",
+                "Ide Pokok", "Gagasan Utama", "Gagasan Pendukung", "Informasi Tersurat", "Informasi Tersirat",
+                "Kesimpulan", "Inferensi", "Makna Kata", "Makna Kalimat", "Hubungan Antarparagraf",
+                "Struktur Teks", "Koherensi", "Kohesi", "Kalimat Efektif", "Ejaan", "Tanda Baca",
+                "Diksi", "Paragraf", "Argumentasi", "Analisis Bacaan", "Evaluasi Informasi"
+            ],
+            matematika: [
+                "Bilangan", "Operasi Bilangan", "Pecahan", "Rasio", "Persentase", "Pangkat", "Akar",
+                "Aljabar", "Persamaan Linear", "Pertidaksamaan", "Sistem Persamaan", "Fungsi",
+                "Fungsi Linear", "Fungsi Kuadrat", "Pola Bilangan", "Barisan", "Deret", "Geometri",
+                "Bangun Datar", "Bangun Ruang", "Koordinat", "Transformasi", "Trigonometri dasar",
+                "Statistika", "Mean", "Median", "Modus", "Kuartil", "Peluang", "Kombinatorika"
+            ],
+            b_inggris: [
+                "Reading Comprehension", "Main Idea", "Supporting Details", "Inference", "Vocabulary",
+                "Contextual Meaning", "Author's Purpose", "Tone", "Reference", "Grammar",
+                "Sentence Structure", "Tenses", "Subject-Verb Agreement", "Pronouns", "Prepositions", "Conjunctions"
+            ],
+            sosiologi: [
+                "Individu dan Masyarakat", "Interaksi Sosial", "Sosialisasi", "Nilai Sosial", "Norma Sosial",
+                "Kelompok Sosial", "Stratifikasi Sosial", "Mobilitas Sosial", "Diferensiasi Sosial",
+                "Lembaga Sosial", "Konflik Sosial", "Integrasi Sosial", "Reintegrasi", "Perubahan Sosial",
+                "Modernisasi", "Globalisasi", "Penyimpangan Sosial", "Pengendalian Sosial", "Penelitian Sosial", "Masalah Sosial"
+            ],
+            ekonomi: [
+                "Konsep Dasar Ekonomi", "Kelangkaan", "Kebutuhan", "Biaya Peluang", "Produksi", "Distribusi",
+                "Konsumsi", "Permintaan", "Penawaran", "Harga", "Elastisitas", "Pasar", "Struktur Pasar",
+                "Pendapatan Nasional", "Pertumbuhan Ekonomi", "Pembangunan Ekonomi", "Inflasi", "Pengangguran",
+                "Kebijakan Fiskal", "Kebijakan Moneter", "Bank", "Lembaga Keuangan", "APBN", "APBD", "Pajak",
+                "Perdagangan Internasional", "Kurs", "Neraca Pembayaran"
+            ]
+        };
+
+        // SNBT DATASET
+        const SNBT_DATA = {
+            pu: ["Penalaran Logis", "Penalaran Analitis", "Penalaran Kuantitatif", "Pola", "Hubungan", "Sebab Akibat", "Kesimpulan", "Evaluasi Argumen"],
+            ppu: ["Makna Kata", "Sinonim", "Antonim", "Konteks", "Hubungan Kata", "Informasi"],
+            pbm: ["Ide Pokok", "Gagasan Utama", "Detail", "Inferensi", "Kesimpulan", "Struktur Teks", "Kalimat Efektif", "Ejaan", "Paragraf"],
+            pk: ["Bilangan", "Aljabar", "Persamaan", "Pertidaksamaan", "Fungsi", "Geometri", "Statistika", "Peluang", "Rasio", "Persentase"],
+            lit_indo: ["Reading", "Main Idea", "Detail", "Inference", "Argument", "Evaluation"],
+            lit_ing: ["Main Idea", "Detail", "Inference", "Vocabulary", "Context", "Author's Purpose", "Tone", "Reference"]
+        };
+
+        // MINNA NO NIHONGO BAB 1 to 50 ARRAY
+        const MINNA_LESSONS = Array.from({length: 50}, (_, i) => {
+            const babNum = i + 1;
+            const titles = [
+                "はじめまして (Self Introduction & Basic です)", "これ・それ・あれ (Demonstratives)",
+                "ここ・そこ・あそこ (Places & Locations)", "〜時〜分 / います・あります (Time & Schedule)",
+                "〜へ行きます / 乗り物 (Direction & Transport)", "〜をします / 食べ物 (Verbs & Direct Objects)",
+                "で / あげます・もらいます (Means & Giving/Receiving)", "Adjectives い & な (Descriptions)",
+                "〜が好きです / 〜が分かります (Preferences & Abilities)", "〜に〜があります/います (Existence)",
+                "Counting & Duration (助数詞)", "Past Tense Adjectives & Nouns", "〜がほしいです / 〜たいです (Desires)",
+                "て-form (Group 1, 2, 3 Verb Conjugation)", "〜てもいいです / てはいけません (Permission/Prohibition)",
+                "〜てから / て-form Sequential Actions", "ない-form / 〜ないでください (Negative Requests)",
+                "辞書形 (Dictionary Form) / ことができます", "た-form / 〜ことがあります (Past Experience)",
+                "Plain Form (普通形) vs Polite Form", "〜と思います / 〜と言いました (Opinions & Quotes)",
+                "Noun Modification Clauses (連体修飾)", "〜時 (When clauses)", "〜てくれます / あげます (Gifting)",
+                "〜たら / 〜ても (Conditionals Part 1)", "〜んです (Explanations & Nuances)",
+                "Potential Form (可能形)", "〜ながら / 〜し、〜し (Simultaneous Actions)",
+                "〜てしまいました (Regret / Completion)", "〜てあります vs 〜ておく (Preparation)",
+                "Volitional Form (意向形) / 〜と思っています", "〜ほうがいいです / 〜でしょう (Advice & Probability)",
+                "Imperative & Prohibitive Forms (命令形・禁止形)", "〜たら / 〜ば (Conditionals Part 2)",
+                "〜ようにします / 〜ようになります (Efforts & Changes)", "Passive Voice (受身形)",
+                "Causative Form (使役形)", "Causative-Passive Form (使役受身形)",
+                "〜のに / 〜ために (Contrast & Purpose)", "〜そうです / 〜ようです (Appearance & Conjectures)",
+                "〜すぎます / 〜やすい・にくい (Excess & Ease)", "〜てきます / 〜ていきます (Directional Changes)",
+                "Giving & Receiving Respectful Verbs", "〜はずです / 〜わけです (Certainty & Logic)",
+                "Honorific Sonkeigo (尊敬語)", "Humble Kenjougo (謙譲語)",
+                "Polite Teineigo & Formal Expressions", "Complex Sentence Linking & Summaries",
+                "Advanced Speech Patterns & Discourse Markers", "Keigo Review & Business Japanese (敬語まとめ)"
+            ];
+            return {
+                bab: babNum,
+                title: `Bab ${babNum}: ${titles[i]}`
+            };
+        });
+
+        // JAPANESE DATASET
+        const JP_DATA = {
+            hiragana: ["あいうえお", "かきくけこ", "さしすせそ", "たちつてと", "なにぬねの", "はひふへほ", "まみむめも", "やゆよ", "らりるれろ", "わをん", "Dakuten (がざだば)", "Handakuten (ぱぴぷぺぽ)", "Small ゃゅょ", "Small っ", "Kombinasi Hiragana"],
+            katakana: ["アイウエオ", "カキクケコ", "サシスセソ", "タチツテト", "ナニヌネノ", "ハヒフヘホ", "マミムメモ", "ヤユヨ", "ラリルレロ", "ワヲン", "Dakuten (ガザダバ)", "Handakuten (パピプペポ)", "Small ャュョ", "Small ッ", "Katakana Combination", "Foreign Words"],
+            minna: MINNA_LESSONS,
+            n5: {
+                grammar: ["です", "じゃありません", "ですか", "は", "も", "の", "か", "これ / それ / あれ", "この / その / あの", "ここ / そこ / あそこ", "こちら / そちら / あちら", "あります / います", "〜の上 / 下 / 中 / 前 / 後ろ", "〜時", "〜分", "〜曜日", "〜から〜まで", "を", "に", "へ", "で", "と", "や", "ません", "ました", "ませんでした", "て-form", "てください", "てもいいです", "てはいけません", "ない-form dasar", "たいです", "ましょう", "ませんか", "ほしいです", "できます", "〜が好きです", "〜が上手です", "〜が分かります", "Adjective い", "Adjective な", "Comparative dasar", "Counting", "Duration", "Frequency", "Permission", "Prohibition", "Requests", "Invitations", "Existence", "Location", "Basic reason", "Basic conjunction"],
+                kanji: [
+                    { k: "日", o: "ニチ, ジツ", ku: "ひ, か", m: "Sun, Day", e: "日本 (Nihon)" },
+                    { k: "月", o: "ゲツ, ガツ", ku: "つき", m: "Moon, Month", e: "月曜日 (Getsuyoubi)" },
+                    { k: "火", o: "カ", ku: "ひ", m: "Fire", e: "火曜日 (Kayoubi)" },
+                    { k: "水", o: "スイ", ku: "みず", m: "Water", e: "水 (Mizu)" },
+                    { k: "木", o: "モク, ボク", ku: "き", m: "Tree, Wood", e: "木 (Ki)" },
+                    { k: "金", o: "キン", ku: "かね", m: "Gold, Money", e: "お金 (Okane)" },
+                    { k: "土", o: "ド, ト", ku: "つち", m: "Soil, Earth", e: "土曜日 (Doyoubi)" },
+                    { k: "山", o: "サン", ku: "やま", m: "Mountain", e: "富士山 (Fujisan)" },
+                    { k: "川", o: "セン", ku: "かわ", m: "River", e: "川 (Kawa)" },
+                    { k: "田", o: "デン", ku: "た", m: "Rice field", e: "田中 (Tanaka)" }
+                ],
+                vocab: ["Family", "People", "School", "Classroom", "Numbers", "Time", "Dates", "Food", "Drinks", "House", "Rooms", "Furniture", "Places", "Transportation", "Weather", "Body", "Clothes", "Hobbies", "Daily Activities", "Common Verbs", "Common Adjectives", "Common Adverbs", "Question Words", "Basic Expressions"],
+                reading: ["Hiragana Reading", "Katakana Reading", "Simple Sentences", "Short Dialogues", "Short Text", "Basic Notices", "Basic Messages"],
+                listening: ["Greetings", "Self Introduction", "Daily Conversation", "Time", "Shopping", "Restaurant", "Directions", "School", "Family"]
+            },
+            n4: {
+                grammar: ["ない-form", "た-form", "て-form", "Potential Form", "Volitional Form", "Imperative", "Prohibitive", "Conditional 〜たら", "Conditional 〜なら", "Conditional 〜ば", "Conditional 〜ても", "〜そうです", "〜ようです", "〜と思います", "〜と言います", "〜かもしれません", "〜でしょう", "〜つもりです", "〜予定です", "〜ながら", "〜たり〜たり", "〜ことがあります", "〜ことができます", "〜ようになります", "〜ようにします", "〜てみます", "〜てしまいます", "〜ておきます", "〜すぎます", "〜やすい", "〜にくい", "〜ほうがいい", "〜なければなりません", "〜なくてもいい", "Passive Introduction", "Causative Introduction", "Relative Clauses", "Giving and Receiving", "Honorific basics"],
+                vocab: ["School", "Work", "Travel", "Health", "Shopping", "Transportation", "Weather", "Nature", "Society", "Feelings", "Personality", "Daily Life", "Abstract Vocabulary", "Common Verbs", "Adjectives", "Adverbs", "Expressions", "Phrasal-style Japanese expressions"],
+                kanji: [
+                    { k: "旅", o: "リョ", ku: "たび", m: "Trip, Travel", e: "旅行 (Ryokou)" },
+                    { k: "特", o: "トク", ku: "-", m: "Special", e: "特別 (Tokubetsu)" },
+                    { k: "便", o: "ベン, ビン", ku: "たよ.り", m: "Convenience, Mail", e: "便利 (Benri)" },
+                    { k: "利", o: "リ", ku: "き.く", m: "Profit, Advantage", e: "利用 (Riyou)" }
+                ],
+                reading: ["Short Articles", "Instruction Notices", "Intermediate Emails", "Explanatory Passages"],
+                listening: ["Workplace Instructions", "Public Announcements", "Travel Guidance"]
+            },
+            n3: {
+                grammar: ["Intermediate Particles", "Advanced Conjunctions", "Conditional Patterns", "Passive", "Causative", "Causative-Passive", "Potential", "Transitive/Intransitive", "Relative Clauses", "Nominalization", "〜わけ", "〜はず", "〜よう", "〜ため", "〜ので", "〜のに", "〜ながら", "〜ところ", "〜ばかり", "〜らしい", "〜ようだ", "〜みたい", "〜そう", "〜ことになる", "〜ことにする", "〜ようになる", "〜ぶりに", "〜に違いない", "〜わけではない", "〜わけがない", "Advanced expressions"],
+                vocab: ["Society", "Education", "Business", "Media", "Technology", "Environment", "Health", "Culture", "Politics", "Economy", "Abstract vocabulary", "Synonyms", "Antonyms", "Collocations", "Expressions"],
+                kanji: [{ k: "政", o: "セイ", ku: "まつりごと", m: "Politics", e: "政治 (Seiji)" }],
+                reading: ["Articles", "Notices", "Emails", "Essays", "Opinions", "Explanations", "Inference", "Main Idea", "Author's Intent"],
+                listening: ["Conversations", "Announcements", "Discussions", "Interviews", "Lectures", "Situational Listening"]
+            },
+            n2: {
+                grammar: ["Advanced Grammar", "Formal Grammar", "Written Grammar", "Complex Conjunctions", "Advanced Conditionals", "Nuance", "Cause and Effect", "Contrast", "Concession", "Restriction", "Emphasis", "Assumption", "Probability", "Obligation", "Advanced Passive", "Advanced Causative", "Advanced Honorific", "Formal Expressions"],
+                vocab: ["Academic", "Business", "News", "Politics", "Economics", "Science", "Technology", "Society", "Culture", "Abstract Concepts", "Idioms", "Synonyms", "Collocations", "Formal Vocabulary"],
+                kanji: [{ k: "概", o: "ガイ", ku: "おおむ.ね", m: "Outline, General", e: "概要 (Gaiyou)" }],
+                reading: ["Long Articles", "Editorials", "Essays", "Reports", "Arguments", "Academic-style texts", "Complex inference", "Author's position", "Logical relationships"],
+                listening: ["Lectures", "Discussions", "News", "Interviews", "Complex Conversations", "Fast Speech"]
+            },
+            n1: {
+                grammar: ["Advanced Grammar", "Literary Grammar", "Formal Grammar", "Written Japanese", "Academic Japanese", "Advanced Conjunctions", "Nuance", "Idiomatic Grammar", "Complex Sentence Structures", "Rhetorical Expressions", "Formal Expressions", "Honorific Language", "Keigo", "Advanced Passive", "Advanced Causative", "Advanced Conditionals", "Advanced Nominalization", "Advanced Discourse Markers"],
+                vocab: ["Academic", "News", "Politics", "Economics", "Law", "Science", "Technology", "Society", "Philosophy", "Culture", "Literature", "Business", "Idioms", "Four-character Idioms (Yojijukugo)", "Synonyms", "Nuanced Vocabulary", "Formal Vocabulary", "Literary Vocabulary"],
+                kanji: [{ k: "躊", o: "チュウ", ku: "ためら.う", m: "Hesitate", e: "躊躇 (Chuucho)" }],
+                reading: ["Editorial", "Academic Text", "Literature", "Opinion", "Argument", "Abstract Text", "Complex Inference", "Author's Intention", "Rhetorical Analysis"],
+                listening: ["News", "Academic Lecture", "Debate", "Interview", "Complex Discussion", "Native-Speed Listening", "Implicit Meaning"]
+            }
+        };
+
+        // ENGLISH DATASET
+        const EN_DATA = {
+            zero: [
+                "Alphabet A–Z", "Capital & Lowercase Letters", "Vowels & Consonants", "Short Vowels", "Long Vowels",
+                "Consonant Sounds", "Silent Letters", "Pronunciation Rules", "Word Stress", "Sentence Stress", "Intonation"
+            ],
+            a1: {
+                grammar: ["Subject Pronouns", "Object Pronouns", "Possessive Adjectives", "Possessive Pronouns", "Articles (a/an/the)", "Singular / Plural", "Countable / Uncountable", "Demonstratives (this/that)", "To Be", "Simple Present", "Present Continuous", "Have / Has", "There Is / There Are", "Prepositions of Place & Time", "Imperatives", "Can / Can't", "WH Questions", "Yes/No Questions", "Basic Conjunctions"],
+                vocab: ["Greetings", "Introduction", "Numbers", "Family", "School", "Jobs", "Daily Activities", "Time", "Days & Months", "Food & Drinks", "House & Rooms", "Places & Transport", "Weather", "Hobbies & Sports", "Body & Clothes", "Colors"],
+                reading: ["Simple Sentences", "Dialogues", "Short Text", "Descriptions", "Main Idea", "Basic Information"],
+                listening: ["Alphabet & Numbers", "Names", "Daily Conversation", "Shopping", "School"],
+                writing: ["Basic Sentences", "Personal Information", "Description", "Daily Activities", "Short Messages"],
+                speaking: ["Greetings", "Self Introduction", "Family & Hobbies", "Daily Activities", "Basic Questions"]
+            },
+            a2: {
+                grammar: ["Simple Present vs Continuous", "Simple Past", "Past Continuous", "Future Will & Going To", "Present Perfect Intro", "Comparatives & Superlatives", "Adverbs of Manner", "Modal Verbs (Should, Must, Have To)", "Gerunds & Infinitives", "First Conditional", "Relative Clauses (who/which)", "Passive Introduction", "Phrasal Verbs Intro"],
+                vocab: ["Travel & Hotel", "Restaurant & Shopping", "Health & Education", "Work & Technology", "Nature & Animals", "City & Entertainment", "Relationships & Personality", "Feelings", "Phrasal Verbs", "Everyday Expressions"],
+                skills: ["Reading Short Stories", "Listening to Phone Calls", "Writing Emails", "Expressing Opinions"]
+            },
+            b1: {
+                grammar: ["Present Perfect Continuous", "Past Perfect", "Past Perfect Continuous", "Future Continuous", "Future Perfect", "Second Conditional", "Third Conditional", "Mixed Conditional Intro", "Passive Voice Mastery", "Reported Speech", "Relative Clauses Advanced", "Gerund vs Infinitive Nuances", "Modal Probability", "Used To / Be Used To / Get Used To", "Causative (have/get something done)", "Phrasal Verbs B1", "Linking Words & Complex Clauses", "Indirect Questions", "Quantifiers"],
+                vocab: ["Academic & Education", "Environment & Society", "Culture & Politics", "Economics & Science", "Technology & Media", "Health & Psychology", "Business & Career", "Global Issues", "Collocations", "Idioms", "Word Formation"],
+                skills: ["B1 Essay Writing", "Listening to Lectures", "Discussions & Debates"]
+            },
+            b2: {
+                grammar: ["Advanced Tenses & Perfect Aspect", "Complex Passive & Reported Speech", "Advanced Conditionals & Inversion", "Cleft Sentences & Emphasis", "Participle Clauses & Reduced Clauses", "Subjunctive Mood", "Modal Perfect (should have, must have)", "Gerunds vs Infinitives Nuance", "Discourse Markers", "Advanced Phrasal Verbs"],
+                vocab: ["Academic Vocabulary", "Advanced Collocations", "Idioms", "Phrasal Verbs", "Word Families", "Prefixes & Suffixes", "Formal vs Informal Register", "Business English", "Scientific Vocabulary"],
+                skills: ["B2 Critical Reading", "Synthesis & Argumentation", "Fluent Spontaneous Speaking"]
+            },
+            c1: {
+                grammar: ["Advanced Syntax & Inversion", "Fronting & Cleft Structures", "Ellipsis & Substitution", "Subjunctive & Advanced Modals", "Complex Conditionals", "Nominalisation", "Academic Grammar Patterns"],
+                vocab: ["Academic Vocabulary (AWL)", "Advanced Collocations", "Idioms & Metaphorical Language", "Register & Nuance"],
+                skills: ["Critical Reading & Rhetorical Analysis", "Academic Essay Writing", "Formal Debate & Presentations"]
+            },
+            c2: {
+                grammar: ["Near-Native Grammar Mastery", "Advanced Syntax & Stylistic Nuance", "Academic & Rare Grammar Patterns"],
+                vocab: ["Literary & Rare Vocabulary", "Idioms & Figurative Language", "Advanced Nuance & Register", "Rhetorical Devices"],
+                skills: ["Literary Analysis", "Native-Speed Complex Listening", "Persuasive & Stylistic Research Writing"]
+            },
+            exams: {
+                toefl: ["Reading Section", "Listening Section", "Speaking Section", "Writing Section", "Grammar & Structure", "Academic Vocab"],
+                ielts: ["Listening Test", "Academic Reading", "Writing Task 1 (Diagrams/Graphs)", "Writing Task 2 (Essays)", "Speaking Test", "Grammar & Vocabulary"],
+                toeic: ["Listening Section (Photos/Conversations)", "Reading Section (Passages/Grammar)", "Business English", "Workplace Vocabulary"]
+            }
+        };
+
+
+        // 2. STATE MANAGEMENT & LOCAL STORAGE
+        const STORAGE_KEY = "STUDY_CENTRAL_PERSISTENCE_V2";
+        const STATE_VERSION = 2;
+        let currentPage = 'dashboard';
+
+        let defaultState = {
+            checklists: {}, // key e.g. "tka_b_indo_0": {m: false, c: false, l: false}
+            kanjiCount: 320,
+            jpVocabCount: 1250,
+            enVocabCount: 850,
+            streak: {
+                current: 0,
+                best: 0,
+                totalDays: 0,
+                lastCompletedDate: null
+            },
+            exams: [
+                { id: "e1", name: "JLPT N4", category: "JLPT", date: "2026-12-20", target: "Pass with 120+ score", notes: "Focus on Kanji & Listening" },
+                { id: "e2", name: "SNBT 2027", category: "SNBT", date: "2027-05-15", target: "Target Score 700+", notes: "Focus Penalaran Kuantitatif" }
+            ],
+            dailyGoals: [
+                { id: "g1", title: "20 Kanji", completed: false },
+                { id: "g2", title: "30 Japanese Vocabulary", completed: false },
+                { id: "g3", title: "1 TKA Topic Practice", completed: false }
+            ],
+            customMaterials: [
+                { id: "cm1", name: "Quantum Mechanics Basics", subject: "Physics", level: "Advanced", notes: "Review wave function equations", date: "2026-09-01" }
+            ],
+            studyLogs: {}, // dateString -> { sessions: number, itemsDone: number }
+            theme: "dark",
+            stateVersion: STATE_VERSION
+        };
+
+        // Load or initialize state
+        let appState = loadState();
+
+        function getLocalDateKey(date = new Date()) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function emptyStreak() {
+            return { current: 0, best: 0, totalDays: 0, lastCompletedDate: null };
+        }
+
+        function normalizeState(state) {
+            const normalized = { ...defaultState, ...state };
+            normalized.checklists = state?.checklists && typeof state.checklists === 'object' ? state.checklists : {};
+            normalized.studyLogs = state?.studyLogs && typeof state.studyLogs === 'object' ? state.studyLogs : {};
+            normalized.exams = Array.isArray(state?.exams) ? state.exams : defaultState.exams;
+            normalized.dailyGoals = Array.isArray(state?.dailyGoals) ? state.dailyGoals : defaultState.dailyGoals;
+            normalized.customMaterials = Array.isArray(state?.customMaterials) ? state.customMaterials : defaultState.customMaterials;
+            normalized.streak = state?.streak && typeof state.streak === 'object' ? { ...emptyStreak(), ...state.streak } : emptyStreak();
+            normalized.stateVersion = STATE_VERSION;
+            return normalized;
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("STUDY_CENTRAL_PERSISTENCE_V1");
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    const state = normalizeState(parsed);
+                    // Migrate old/dummy streak data without deleting learning progress.
+                    if (parsed.stateVersion !== STATE_VERSION) {
+                        state.streak = emptyStreak();
+                        state.studyLogs = {};
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    }
+                    return state;
+                }
+            } catch (e) {
+                console.error("Failed to load local storage state", e);
+            }
+            return normalizeState(defaultState);
+        }
+
+        function saveState() {
+            appState.stateVersion = STATE_VERSION;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                // Verify persistence immediately so failures are visible.
+                const check = localStorage.getItem(STORAGE_KEY);
+                if (!check) throw new Error('localStorage write verification failed');
+            } catch (e) {
+                console.error("Failed to save state", e);
+            }
+            updateGlobalStats();
+        }
+
+        // 3. UI RENDER ENGINE
+        
+        // Navigation Switcher
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const page = btn.getAttribute('data-page');
+                switchPage(page);
+                
+                // Close mobile drawer if open
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+            });
+        });
+
+        function switchPage(pageId) {
+            currentPage = pageId;
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            const targetPage = document.getElementById(`page-${pageId}`);
+            if (targetPage) targetPage.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                if (b.getAttribute('data-page') === pageId) {
+                    b.classList.add('bg-brand-600/20', 'text-brand-400', 'font-bold', 'active');
+                    b.classList.remove('text-slate-400');
+                } else {
+                    b.classList.remove('bg-brand-600/20', 'text-brand-400', 'font-bold', 'active');
+                    b.classList.add('text-slate-400');
+                }
+            });
+
+            // Update Header Title
+            const pageTitles = {
+                'dashboard': ['🏠', 'Dashboard Overview', 'Welcome back! Track your study metrics & daily objectives.'],
+                'tka': ['📚', 'TKA Master Curriculum', 'Tes Kemampuan Akademik Mapel Wajib & Soshum.'],
+                'japanese': ['🇯🇵', 'Japanese / JLPT Module', 'Hiragana, Katakana, Minna no Nihongo (1-50), JLPT N5-N1.'],
+                'snbt': ['📝', 'SNBT Prep Dashboard', 'Seleksi Nasional Berbasis Tes - 6 Subtests.'],
+                'english': ['🇬🇧', 'English Zero to C2', 'Complete CEFR English Roadmap + Exam Prep.'],
+                'calendar': ['📅', 'Calendar & Study Log', 'Visual study session history & heatmap.'],
+                'goals': ['🎯', 'Daily Goals & Objectives', 'Set daily targets to maintain your active study streak.'],
+                'custom-materials': ['➕', 'Custom Materials', 'Create personalized study topics with 3-checklist system.'],
+                'statistics': ['📊', 'Analytics & Performance', 'Charts and breakdown of material completions.'],
+                'settings': ['⚙️', 'Settings & Data Backup', 'Theme options, data export, import, and data reset.']
+            };
+
+            if (pageTitles[pageId]) {
+                document.getElementById('currentPageIcon').textContent = pageTitles[pageId][0];
+                document.getElementById('currentPageTitle').textContent = pageTitles[pageId][1];
+                document.getElementById('currentPageSub').textContent = pageTitles[pageId][2];
+            }
+
+            // Render specific page contents dynamically
+            if (pageId === 'dashboard') renderDashboard();
+            if (pageId === 'tka') renderTKA();
+            if (pageId === 'japanese') renderJapanese();
+            if (pageId === 'snbt') renderSNBT();
+            if (pageId === 'english') renderEnglish();
+            if (pageId === 'calendar') renderCalendar();
+            if (pageId === 'goals') renderGoalsPage();
+            if (pageId === 'custom-materials') renderCustomMaterials();
+            if (pageId === 'statistics') renderCharts();
+        }
+
+        
+        // Helper function to render a universal 3-checklist item block
+        function renderChecklistItem(id, title, categoryTag = '') {
+            const state = appState.checklists[id] || { m: false, c: false, l: false };
+            const checkedCount = (state.m ? 1 : 0) + (state.c ? 1 : 0) + (state.l ? 1 : 0);
+            const percent = Math.round((checkedCount / 3) * 100);
+            const isCompleted = checkedCount === 3;
+
+            return `
+                <div class="glass-card p-3.5 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-700 transition-all ${isCompleted ? 'bg-slate-900/40 border-emerald-500/20' : ''}">
+                    <div class="flex items-center space-x-3 flex-1 min-w-0">
+                        <div class="w-2.5 h-2.5 rounded-full ${isCompleted ? 'bg-emerald-400 shadow-sm shadow-emerald-400' : (checkedCount > 0 ? 'bg-amber-400' : 'bg-slate-600')} shrink-0"></div>
+                        <div class="truncate">
+                            <div class="flex items-center space-x-2">
+                                <h4 class="text-xs font-bold ${isCompleted ? 'text-slate-300 line-through' : 'text-white'} truncate">${title}</h4>
+                                ${categoryTag ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold shrink-0">${categoryTag}</span>` : ''}
+                            </div>
+                            <div class="flex items-center space-x-2 mt-1">
+                                <div class="w-20 bg-slate-800 h-1 rounded-full overflow-hidden">
+                                    <div class="${isCompleted ? 'bg-emerald-400' : 'bg-brand-500'} h-full rounded-full transition-all duration-300" style="width: ${percent}%"></div>
+                                </div>
+                                <span class="text-[10px] text-slate-400 font-medium">${percent}% ${isCompleted ? '• Completed' : ''}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Universal Checkboxes -->
+                    <div class="flex items-center space-x-4 bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-800/80 shrink-0">
+                        <label class="flex items-center space-x-1.5 cursor-pointer select-none text-[11px] text-slate-300 hover:text-white">
+                            <input type="checkbox" onchange="toggleChecklist('${id}', 'm')" ${state.m ? 'checked' : ''} class="w-3.5 h-3.5 rounded bg-slate-900 border-slate-700 text-brand-500 focus:ring-0 focus:ring-offset-0 cursor-pointer">
+                            <span>Materi</span>
+                        </label>
+                        <span class="text-slate-700 text-xs">|</span>
+                        <label class="flex items-center space-x-1.5 cursor-pointer select-none text-[11px] text-slate-300 hover:text-white">
+                            <input type="checkbox" onchange="toggleChecklist('${id}', 'c')" ${state.c ? 'checked' : ''} class="w-3.5 h-3.5 rounded bg-slate-900 border-slate-700 text-brand-500 focus:ring-0 focus:ring-offset-0 cursor-pointer">
+                            <span>Contoh Soal</span>
+                        </label>
+                        <span class="text-slate-700 text-xs">|</span>
+                        <label class="flex items-center space-x-1.5 cursor-pointer select-none text-[11px] text-slate-300 hover:text-white">
+                            <input type="checkbox" onchange="toggleChecklist('${id}', 'l')" ${state.l ? 'checked' : ''} class="w-3.5 h-3.5 rounded bg-slate-900 border-slate-700 text-brand-500 focus:ring-0 focus:ring-offset-0 cursor-pointer">
+                            <span>Latihan Soal</span>
+                        </label>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Checklist toggle handler
+        function rebuildStreakFromLogs() {
+            const dates = Object.keys(appState.studyLogs || {})
+                .filter(date => appState.studyLogs[date] && Number(appState.studyLogs[date].itemsDone) > 0)
+                .sort();
+
+            if (!dates.length) {
+                appState.streak = emptyStreak();
+                return;
+            }
+
+            let best = 1;
+            let run = 1;
+            for (let i = 1; i < dates.length; i++) {
+                const prev = new Date(`${dates[i - 1]}T00:00:00`);
+                const curr = new Date(`${dates[i]}T00:00:00`);
+                const diffDays = Math.round((curr - prev) / 86400000);
+                run = diffDays === 1 ? run + 1 : 1;
+                best = Math.max(best, run);
+            }
+
+            const today = getLocalDateKey();
+            const last = dates[dates.length - 1];
+            const lastDate = new Date(`${last}T00:00:00`);
+            const todayDate = new Date(`${today}T00:00:00`);
+            const daysSinceLast = Math.round((todayDate - lastDate) / 86400000);
+
+            // Current streak is only active when the user studied today or yesterday.
+            let current = 0;
+            if (daysSinceLast === 0) {
+                current = 1;
+                for (let i = dates.length - 1; i > 0; i--) {
+                    const a = new Date(`${dates[i - 1]}T00:00:00`);
+                    const b = new Date(`${dates[i]}T00:00:00`);
+                    if (Math.round((b - a) / 86400000) === 1) current++;
+                    else break;
+                }
+            } else if (daysSinceLast === 1) {
+                current = 1;
+                for (let i = dates.length - 1; i > 0; i--) {
+                    const a = new Date(`${dates[i - 1]}T00:00:00`);
+                    const b = new Date(`${dates[i]}T00:00:00`);
+                    if (Math.round((b - a) / 86400000) === 1) current++;
+                    else break;
+                }
+            }
+
+            appState.streak = {
+                current,
+                best,
+                totalDays: dates.length,
+                lastCompletedDate: last
+            };
+        }
+
+        window.toggleChecklist = function(id, type) {
+            if (!appState.checklists[id]) {
+                appState.checklists[id] = { m: false, c: false, l: false };
+            }
+
+            const todayStr = getLocalDateKey();
+            appState.checklists[id][type] = !appState.checklists[id][type];
+            // Store the exact local date for each checklist item. This prevents old
+            // pre-existing checked boxes from being incorrectly counted as today's study.
+            appState.checklists[id][`${type}Date`] = appState.checklists[id][type] ? todayStr : null;
+
+            if (!appState.studyLogs[todayStr]) {
+                appState.studyLogs[todayStr] = { sessions: 0, itemsDone: 0 };
+            }
+
+            // Recalculate today's activity from checklist dates + today's goal completions.
+            let todayItemsDone = 0;
+            Object.values(appState.checklists).forEach(item => {
+                ['m', 'c', 'l'].forEach(key => {
+                    if (item[key] && item[`${key}Date`] === todayStr) todayItemsDone++;
+                });
+            });
+            todayItemsDone += (appState.dailyGoals || []).filter(g => g.completed && g.completedDate === todayStr).length;
+            appState.studyLogs[todayStr].itemsDone = todayItemsDone;
+            appState.studyLogs[todayStr].sessions = todayItemsDone > 0 ? 1 : 0;
+
+            rebuildStreakFromLogs();
+            saveState();
+
+            // Re-render ONLY the page the user is currently viewing.
+            // Do not rely on .nav-btn.active because the old code did not maintain that class.
+            const pageRenderers = {
+                dashboard: renderDashboard,
+                tka: renderTKA,
+                japanese: renderJapanese,
+                snbt: renderSNBT,
+                english: renderEnglish,
+                calendar: renderCalendar,
+                goals: renderGoalsPage,
+                'custom-materials': renderCustomMaterials,
+                statistics: renderCharts
+            };
+            if (pageRenderers[currentPage]) pageRenderers[currentPage]();
+        };
+
+        function checkStreakUpdate(todayStr = getLocalDateKey()) {
+            if (!appState.studyLogs[todayStr]) {
+                appState.studyLogs[todayStr] = { sessions: 1, itemsDone: 1 };
+            } else if (!appState.studyLogs[todayStr].itemsDone) {
+                appState.studyLogs[todayStr].itemsDone = 1;
+                appState.studyLogs[todayStr].sessions = 1;
+            }
+            rebuildStreakFromLogs();
+        }
+
+        
+        // 4. RENDER DASHBOARD
+        function renderDashboard() {
+            // Metrics
+            document.getElementById('dashCurrentStreak').textContent = appState.streak.current;
+            document.getElementById('dashBestStreak').textContent = appState.streak.best;
+            document.getElementById('dashTotalDays').textContent = appState.streak.totalDays;
+
+            document.getElementById('dashKanjiCount').textContent = appState.kanjiCount;
+            document.getElementById('dashKanjiBar').style.width = `${Math.min(100, Math.round((appState.kanjiCount / 2136) * 100))}%`;
+
+            document.getElementById('dashJpVocabCount').textContent = appState.jpVocabCount;
+            document.getElementById('dashJpVocabBar').style.width = `${Math.min(100, Math.round((appState.jpVocabCount / 10000) * 100))}%`;
+
+            document.getElementById('dashEnVocabCount').textContent = appState.enVocabCount;
+            document.getElementById('dashEnVocabBar').style.width = `${Math.min(100, Math.round((appState.enVocabCount / 5000) * 100))}%`;
+
+            // Exams rendering
+            renderExams();
+
+            // Daily goals rendering
+            renderDashGoals();
+
+            // Global Curricula Percentage Calculation
+            calculateGlobalProgress();
+        }
+
+        function renderExams() {
+            const container = document.getElementById('examsContainer');
+            container.innerHTML = '';
+
+            if (appState.exams.length === 0) {
+                container.innerHTML = `<div class="col-span-2 text-xs text-slate-500 p-4 bg-slate-900/60 rounded-xl border border-slate-800 text-center">No upcoming exams added. Click + Add Exam to create one!</div>`;
+                return;
+            }
+
+            const today = new Date();
+
+            appState.exams.forEach(exam => {
+                const examDate = new Date(exam.date);
+                const diffTime = examDate - today;
+                const daysLeft = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+
+                const card = document.createElement('div');
+                card.className = "glass-card p-4 rounded-xl border border-slate-800 flex flex-col justify-between space-y-3 relative overflow-hidden";
+                card.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-500/10 text-brand-400 uppercase tracking-wider">${exam.category}</span>
+                            <h4 class="font-extrabold text-white text-base mt-1">${exam.name}</h4>
+                            <p class="text-xs text-slate-400 mt-0.5"><i class="fa-regular fa-calendar text-[10px]"></i> ${exam.date}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-2xl font-black text-amber-400">${daysLeft}</span>
+                            <p class="text-[9px] font-bold text-slate-400 uppercase">Days Left</p>
+                        </div>
+                    </div>
+
+                    ${exam.target ? `<p class="text-xs text-slate-300 font-medium bg-slate-900/80 p-2 rounded-lg border border-slate-800/80">Target: ${exam.target}</p>` : ''}
+
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 pt-2 border-t border-slate-800/80">
+                        <span class="truncate max-w-[180px]">${exam.notes || 'No notes'}</span>
+                        <button onclick="deleteExam('${exam.id}')" class="text-rose-400 hover:text-rose-300 transition-colors"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.deleteExam = function(id) {
+            appState.exams = appState.exams.filter(e => e.id !== id);
+            saveState();
+            renderExams();
+        };
+
+        function renderDashGoals() {
+            const container = document.getElementById('dashGoalsList');
+            container.innerHTML = '';
+
+            let doneCount = 0;
+            appState.dailyGoals.forEach(goal => {
+                if (goal.completed) doneCount++;
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all";
+                item.innerHTML = `
+                    <label class="flex items-center space-x-2.5 cursor-pointer select-none text-xs text-slate-200 truncate flex-1">
+                        <input type="checkbox" onchange="toggleGoal('${goal.id}')" ${goal.completed ? 'checked' : ''} class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-rose-500 focus:ring-0 cursor-pointer">
+                        <span class="${goal.completed ? 'line-through text-slate-400' : 'font-medium'} truncate">${goal.title}</span>
+                    </label>
+                    <button onclick="deleteGoal('${goal.id}')" class="text-slate-500 hover:text-rose-400 text-xs ml-2"><i class="fa-solid fa-xmark"></i></button>
+                `;
+                container.appendChild(item);
+            });
+
+            document.getElementById('goalsDoneCount').textContent = `${doneCount}/${appState.dailyGoals.length} Done`;
+        }
+
+        window.toggleGoal = function(id) {
+            const g = appState.dailyGoals.find(x => x.id === id);
+            if (g) {
+                g.completed = !g.completed;
+                const todayStr = getLocalDateKey();
+                g.completedDate = g.completed ? todayStr : null;
+                if (!appState.studyLogs[todayStr]) appState.studyLogs[todayStr] = { sessions: 0, itemsDone: 0 };
+
+                let todayItemsDone = 0;
+                Object.values(appState.checklists).forEach(item => {
+                    ['m', 'c', 'l'].forEach(key => {
+                        if (item[key] && item[`${key}Date`] === todayStr) todayItemsDone++;
+                    });
+                });
+                todayItemsDone += (appState.dailyGoals || []).filter(x => x.completed && x.completedDate === todayStr).length;
+                appState.studyLogs[todayStr].itemsDone = todayItemsDone;
+                appState.studyLogs[todayStr].sessions = todayItemsDone > 0 ? 1 : 0;
+                rebuildStreakFromLogs();
+                saveState();
+                renderDashGoals();
+                if (document.getElementById('page-goals').classList.contains('hidden') === false) {
+                    renderGoalsPage();
+                }
+            }
+        };
+
+        window.deleteGoal = function(id) {
+            appState.dailyGoals = appState.dailyGoals.filter(x => x.id !== id);
+            saveState();
+            renderDashGoals();
+            if (document.getElementById('page-goals').classList.contains('hidden') === false) {
+                renderGoalsPage();
+            }
+        };
+
+        function calculateGlobalProgress() {
+            // TKA Total Items
+            let tkaTotal = 0;
+            let tkaDone = 0;
+            Object.keys(TKA_DATA).forEach(sub => {
+                TKA_DATA[sub].forEach((topic, idx) => {
+                    tkaTotal += 3;
+                    const st = appState.checklists[`tka_${sub}_${idx}`] || {m:false,c:false,l:false};
+                    if (st.m) tkaDone++;
+                    if (st.c) tkaDone++;
+                    if (st.l) tkaDone++;
+                });
+            });
+            const tkaPct = tkaTotal > 0 ? Math.round((tkaDone / tkaTotal) * 100) : 0;
+            document.getElementById('dashTkaPercent').textContent = `${tkaPct}%`;
+            document.getElementById('dashTkaBar').style.width = `${tkaPct}%`;
+
+            // SNBT Total Items
+            let snbtTotal = 0;
+            let snbtDone = 0;
+            Object.keys(SNBT_DATA).forEach(sub => {
+                SNBT_DATA[sub].forEach((topic, idx) => {
+                    snbtTotal += 3;
+                    const st = appState.checklists[`snbt_${sub}_${idx}`] || {m:false,c:false,l:false};
+                    if (st.m) snbtDone++;
+                    if (st.c) snbtDone++;
+                    if (st.l) snbtDone++;
+                });
+            });
+            const snbtPct = snbtTotal > 0 ? Math.round((snbtDone / snbtTotal) * 100) : 0;
+            document.getElementById('dashSnbtPercent').textContent = `${snbtPct}%`;
+            document.getElementById('dashSnbtBar').style.width = `${snbtPct}%`;
+
+            // Japanese & English Language Composite
+            const langPct = Math.round((tkaPct + snbtPct) / 2);
+            document.getElementById('dashLangPercent').textContent = `${langPct}%`;
+            document.getElementById('dashLangBar').style.width = `${langPct}%`;
+        }
+
+        
+        // 5. RENDER TKA PAGE
+        let activeTkaSub = 'b_indo';
+
+        function renderTKA() {
+            document.querySelectorAll('.tka-tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    activeTkaSub = btn.getAttribute('data-sub');
+                    document.querySelectorAll('.tka-tab-btn').forEach(b => {
+                        b.classList.remove('bg-purple-600', 'text-white');
+                        b.classList.add('text-slate-400');
+                    });
+                    btn.classList.add('bg-purple-600', 'text-white');
+                    btn.classList.remove('text-slate-400');
+                    renderTkaItems();
+                });
+            });
+
+            renderTkaItems();
+        }
+
+        function renderTkaItems() {
+            const container = document.getElementById('tkaItemsContainer');
+            container.innerHTML = '';
+
+            const list = TKA_DATA[activeTkaSub] || [];
+            const searchKeyword = document.getElementById('globalSearchInput').value.toLowerCase();
+            const filterStatus = document.getElementById('globalStatusFilter').value;
+
+            let totalChecked = 0;
+
+            list.forEach((topic, idx) => {
+                const id = `tka_${activeTkaSub}_${idx}`;
+                const st = appState.checklists[id] || {m:false,c:false,l:false};
+                const cCount = (st.m?1:0) + (st.c?1:0) + (st.l?1:0);
+                totalChecked += cCount;
+
+                // Filters
+                if (searchKeyword && !topic.toLowerCase().includes(searchKeyword)) return;
+                if (filterStatus === 'NOT_STARTED' && cCount > 0) return;
+                if (filterStatus === 'IN_PROGRESS' && (cCount === 0 || cCount === 3)) return;
+                if (filterStatus === 'COMPLETED' && cCount !== 3) return;
+
+                container.innerHTML += renderChecklistItem(id, topic, activeTkaSub.toUpperCase().replace('_', ' '));
+            });
+
+            const pagePct = list.length > 0 ? Math.round((totalChecked / (list.length * 3)) * 100) : 0;
+            document.getElementById('tkaPagePercent').textContent = `${pagePct}%`;
+            document.getElementById('tkaPageBar').style.width = `${pagePct}%`;
+        }
+
+        
+        // 6. RENDER JAPANESE PAGE
+        let activeJpSub = 'hiragana';
+
+        function renderJapanese() {
+            document.getElementById('jpKanjiInput').value = appState.kanjiCount;
+            document.getElementById('jpVocabInput').value = appState.jpVocabCount;
+
+            document.getElementById('jpKanjiInput').onchange = (e) => {
+                appState.kanjiCount = parseInt(e.target.value) || 0;
+                saveState();
+            };
+            document.getElementById('jpVocabInput').onchange = (e) => {
+                appState.jpVocabCount = parseInt(e.target.value) || 0;
+                saveState();
+            };
+
+            document.querySelectorAll('.jp-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeJpSub = btn.getAttribute('data-sub');
+                    document.querySelectorAll('.jp-tab-btn').forEach(b => {
+                        b.classList.remove('bg-rose-600', 'text-white');
+                        b.classList.add('text-slate-400');
+                    });
+                    btn.classList.add('bg-rose-600', 'text-white');
+                    btn.classList.remove('text-slate-400');
+                    renderJpItems();
+                });
+            });
+
+            renderJpItems();
+        }
+
+        function renderJpItems() {
+            const container = document.getElementById('jpItemsContainer');
+            container.innerHTML = '';
+
+            const searchKeyword = document.getElementById('globalSearchInput').value.toLowerCase();
+            const filterStatus = document.getElementById('globalStatusFilter').value;
+
+            if (activeJpSub === 'hiragana' || activeJpSub === 'katakana') {
+                const list = JP_DATA[activeJpSub];
+                list.forEach((item, idx) => {
+                    const id = `jp_${activeJpSub}_${idx}`;
+                    const st = appState.checklists[id] || {m:false,c:false,l:false};
+                    const cCount = (st.m?1:0) + (st.c?1:0) + (st.l?1:0);
+
+                    if (searchKeyword && !item.toLowerCase().includes(searchKeyword)) return;
+                    if (filterStatus === 'NOT_STARTED' && cCount > 0) return;
+                    if (filterStatus === 'IN_PROGRESS' && (cCount === 0 || cCount === 3)) return;
+                    if (filterStatus === 'COMPLETED' && cCount !== 3) return;
+
+                    container.innerHTML += renderChecklistItem(id, item, activeJpSub.toUpperCase());
+                });
+            } else if (activeJpSub === 'minna') {
+                let minnaDone = 0;
+                JP_DATA.minna.forEach((lesson) => {
+                    const id = `jp_minna_${lesson.bab}`;
+                    const st = appState.checklists[id] || {m:false,c:false,l:false};
+                    const cCount = (st.m?1:0) + (st.c?1:0) + (st.l?1:0);
+                    if (cCount === 3) minnaDone++;
+
+                    if (searchKeyword && !lesson.title.toLowerCase().includes(searchKeyword)) return;
+                    if (filterStatus === 'NOT_STARTED' && cCount > 0) return;
+                    if (filterStatus === 'IN_PROGRESS' && (cCount === 0 || cCount === 3)) return;
+                    if (filterStatus === 'COMPLETED' && cCount !== 3) return;
+
+                    container.innerHTML += renderChecklistItem(id, lesson.title, `Bab ${lesson.bab}`);
+                });
+                document.getElementById('minnaCompletedBadge').textContent = `${minnaDone} / 50`;
+            } else {
+                // JLPT N5 - N1
+                const dataObj = JP_DATA[activeJpSub];
+                if (dataObj) {
+                    if (dataObj.grammar) {
+                        container.innerHTML += `<h3 class="text-sm font-bold text-rose-400 mt-2 mb-1">Grammar Patterns (${activeJpSub.toUpperCase()})</h3>`;
+                        dataObj.grammar.forEach((item, idx) => {
+                            const id = `jp_${activeJpSub}_g_${idx}`;
+                            container.innerHTML += renderChecklistItem(id, item, `${activeJpSub.toUpperCase()} Grammar`);
+                        });
+                    }
+                    if (dataObj.vocab) {
+                        container.innerHTML += `<h3 class="text-sm font-bold text-rose-400 mt-4 mb-1">Vocabulary Categories</h3>`;
+                        dataObj.vocab.forEach((item, idx) => {
+                            const id = `jp_${activeJpSub}_v_${idx}`;
+                            container.innerHTML += renderChecklistItem(id, item, `${activeJpSub.toUpperCase()} Vocab`);
+                        });
+                    }
+                    if (dataObj.kanji && Array.isArray(dataObj.kanji)) {
+                        container.innerHTML += `<h3 class="text-sm font-bold text-rose-400 mt-4 mb-1">Kanji Tracker (${activeJpSub.toUpperCase()})</h3>`;
+                        dataObj.kanji.forEach((item, idx) => {
+                            const id = `jp_${activeJpSub}_k_${idx}`;
+                            const label = `${item.k} - Onyomi: ${item.o} | Kunyomi: ${item.ku} | Meaning: ${item.m} (e.g. ${item.e})`;
+                            container.innerHTML += renderChecklistItem(id, label, `${activeJpSub.toUpperCase()} Kanji`);
+                        });
+                    }
+                }
+            }
+
+            // Calculate JLPT overall percentage
+            document.getElementById('jpPagePercent').textContent = `35%`;
+            document.getElementById('jpPageBar').style.width = `35%`;
+        }
+
+        
+        // 7. RENDER SNBT PAGE
+        let activeSnbtSub = 'pu';
+
+        function renderSNBT() {
+            document.querySelectorAll('.snbt-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeSnbtSub = btn.getAttribute('data-sub');
+                    document.querySelectorAll('.snbt-tab-btn').forEach(b => {
+                        b.classList.remove('bg-emerald-600', 'text-white');
+                        b.classList.add('text-slate-400');
+                    });
+                    btn.classList.add('bg-emerald-600', 'text-white');
+                    btn.classList.remove('text-slate-400');
+                    renderSnbtItems();
+                });
+            });
+
+            renderSnbtItems();
+        }
+
+        function renderSnbtItems() {
+            const container = document.getElementById('snbtItemsContainer');
+            container.innerHTML = '';
+
+            const list = SNBT_DATA[activeSnbtSub] || [];
+            const searchKeyword = document.getElementById('globalSearchInput').value.toLowerCase();
+            const filterStatus = document.getElementById('globalStatusFilter').value;
+
+            let totalChecked = 0;
+
+            list.forEach((topic, idx) => {
+                const id = `snbt_${activeSnbtSub}_${idx}`;
+                const st = appState.checklists[id] || {m:false,c:false,l:false};
+                const cCount = (st.m?1:0) + (st.c?1:0) + (st.l?1:0);
+                totalChecked += cCount;
+
+                if (searchKeyword && !topic.toLowerCase().includes(searchKeyword)) return;
+                if (filterStatus === 'NOT_STARTED' && cCount > 0) return;
+                if (filterStatus === 'IN_PROGRESS' && (cCount === 0 || cCount === 3)) return;
+                if (filterStatus === 'COMPLETED' && cCount !== 3) return;
+
+                container.innerHTML += renderChecklistItem(id, topic, activeSnbtSub.toUpperCase());
+            });
+
+            const pagePct = list.length > 0 ? Math.round((totalChecked / (list.length * 3)) * 100) : 0;
+            document.getElementById('snbtPagePercent').textContent = `${pagePct}%`;
+            document.getElementById('snbtPageBar').style.width = `${pagePct}%`;
+        }
+
+        
+        // 8. RENDER ENGLISH PAGE
+        let activeEnSub = 'zero';
+
+        function renderEnglish() {
+            document.getElementById('enVocabInput').value = appState.enVocabCount;
+            document.getElementById('enVocabInput').onchange = (e) => {
+                appState.enVocabCount = parseInt(e.target.value) || 0;
+                saveState();
+            };
+
+            document.querySelectorAll('.en-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeEnSub = btn.getAttribute('data-sub');
+                    document.querySelectorAll('.en-tab-btn').forEach(b => {
+                        b.classList.remove('bg-blue-600', 'text-white');
+                        b.classList.add('text-slate-400');
+                    });
+                    btn.classList.add('bg-blue-600', 'text-white');
+                    btn.classList.remove('text-slate-400');
+                    renderEnItems();
+                });
+            });
+
+            renderEnItems();
+        }
+
+        function renderEnItems() {
+            const container = document.getElementById('enItemsContainer');
+            container.innerHTML = '';
+
+            const searchKeyword = document.getElementById('globalSearchInput').value.toLowerCase();
+            const filterStatus = document.getElementById('globalStatusFilter').value;
+
+            if (activeEnSub === 'zero') {
+                EN_DATA.zero.forEach((topic, idx) => {
+                    const id = `en_zero_${idx}`;
+                    container.innerHTML += renderChecklistItem(id, topic, 'ZERO BASIC');
+                });
+            } else if (activeEnSub === 'exams') {
+                Object.keys(EN_DATA.exams).forEach(examKey => {
+                    container.innerHTML += `<h3 class="text-sm font-bold text-blue-400 mt-3 mb-1 uppercase">${examKey} Modules</h3>`;
+                    EN_DATA.exams[examKey].forEach((topic, idx) => {
+                        const id = `en_exam_${examKey}_${idx}`;
+                        container.innerHTML += renderChecklistItem(id, topic, examKey.toUpperCase());
+                    });
+                });
+            } else {
+                const levelObj = EN_DATA[activeEnSub];
+                if (levelObj) {
+                    if (levelObj.grammar) {
+                        container.innerHTML += `<h3 class="text-sm font-bold text-blue-400 mt-2 mb-1">${activeEnSub.toUpperCase()} Grammar Topics</h3>`;
+                        levelObj.grammar.forEach((topic, idx) => {
+                            const id = `en_${activeEnSub}_g_${idx}`;
+                            container.innerHTML += renderChecklistItem(id, topic, `${activeEnSub.toUpperCase()} Grammar`);
+                        });
+                    }
+                    if (levelObj.vocab) {
+                        container.innerHTML += `<h3 class="text-sm font-bold text-blue-400 mt-4 mb-1">${activeEnSub.toUpperCase()} Vocabulary</h3>`;
+                        levelObj.vocab.forEach((topic, idx) => {
+                            const id = `en_${activeEnSub}_v_${idx}`;
+                            container.innerHTML += renderChecklistItem(id, topic, `${activeEnSub.toUpperCase()} Vocab`);
+                        });
+                    }
+                }
+            }
+
+            document.getElementById('enPagePercent').textContent = `42%`;
+            document.getElementById('enPageBar').style.width = `42%`;
+        }
+
+        
+        // 9. RENDER CALENDAR & HEATMAP
+        let calCurrentDate = new Date();
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const year = calCurrentDate.getFullYear();
+            const month = calCurrentDate.getMonth();
+
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            document.getElementById('calendarMonthLabel').textContent = `${monthNames[month]} ${year}`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            // Blank padding cells
+            for (let i = 0; i < firstDay; i++) {
+                grid.innerHTML += `<div class="p-2 rounded-xl bg-slate-900/30"></div>`;
+            }
+
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const log = appState.studyLogs[dateStr];
+                const isToday = dateStr === todayStr;
+
+                let intensityClass = 'bg-slate-900/80 border-slate-800 text-slate-400';
+                if (log && log.itemsDone > 0) {
+                    if (log.itemsDone >= 5) intensityClass = 'bg-emerald-500/30 border-emerald-500/50 text-emerald-300 font-bold';
+                    else intensityClass = 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400';
+                }
+
+                grid.innerHTML += `
+                    <div onclick="selectCalDate('${dateStr}')" class="p-2.5 rounded-xl border ${intensityClass} ${isToday ? 'ring-2 ring-brand-400' : ''} hover:border-brand-500/50 cursor-pointer flex flex-col justify-between min-h-[50px] transition-all">
+                        <span class="text-xs font-semibold">${day}</span>
+                        ${log && log.itemsDone > 0 ? `<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 self-end"></div>` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('prevMonthBtn').onclick = () => {
+            calCurrentDate.setMonth(calCurrentDate.getMonth() - 1);
+            renderCalendar();
+        };
+        document.getElementById('nextMonthBtn').onclick = () => {
+            calCurrentDate.setMonth(calCurrentDate.getMonth() + 1);
+            renderCalendar();
+        };
+
+        window.selectCalDate = function(dateStr) {
+            document.getElementById('selectedDateTitle').textContent = `Log for ${dateStr}`;
+            const log = appState.studyLogs[dateStr];
+            if (log) {
+                document.getElementById('logSessionsVal').textContent = `${log.sessions || 1} Sessions`;
+                document.getElementById('logItemsVal').textContent = `${log.itemsDone || 0} Checklists Done`;
+            } else {
+                document.getElementById('logSessionsVal').textContent = `0 Sessions`;
+                document.getElementById('logItemsVal').textContent = `0 Checklists Done`;
+            }
+        };
+
+        // 10. RENDER DAILY GOALS PAGE
+        function renderGoalsPage() {
+            const container = document.getElementById('mainGoalsList');
+            container.innerHTML = '';
+
+            let done = 0;
+            appState.dailyGoals.forEach(g => {
+                if (g.completed) done++;
+                const card = document.createElement('div');
+                card.className = "glass-card p-3.5 rounded-xl border border-slate-800 flex items-center justify-between";
+                card.innerHTML = `
+                    <label class="flex items-center space-x-3 cursor-pointer select-none text-xs text-slate-200">
+                        <input type="checkbox" onchange="toggleGoal('${g.id}')" ${g.completed ? 'checked' : ''} class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-rose-500 focus:ring-0">
+                        <span class="${g.completed ? 'line-through text-slate-500' : 'font-semibold'}">${g.title}</span>
+                    </label>
+                    <button onclick="deleteGoal('${g.id}')" class="text-slate-500 hover:text-rose-400 text-xs"><i class="fa-solid fa-trash"></i></button>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('mainGoalsRatio').textContent = `${done}/${appState.dailyGoals.length} Completed`;
+        }
+
+        // Quick Preset Add
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const presetTitle = btn.getAttribute('data-preset');
+                appState.dailyGoals.push({
+                    id: 'g_' + Date.now(),
+                    title: presetTitle,
+                    completed: false
+                });
+                saveState();
+                renderGoalsPage();
+            });
+        });
+
+        
+        // 11. CUSTOM MATERIALS
+        function renderCustomMaterials() {
+            const container = document.getElementById('customMaterialsContainer');
+            container.innerHTML = '';
+
+            if (appState.customMaterials.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-500 p-4 bg-slate-900/60 rounded-xl border border-slate-800 text-center">No custom topics created. Click + Add New Custom Topic to create one!</div>`;
+                return;
+            }
+
+            appState.customMaterials.forEach(cm => {
+                const id = `cm_${cm.id}`;
+                container.innerHTML += `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between px-1 text-[11px] text-slate-400">
+                            <span>Subject: <strong>${cm.subject}</strong> (${cm.level || 'Custom'})</span>
+                            <button onclick="deleteCustomMaterial('${cm.id}')" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i> Delete</button>
+                        </div>
+                        ${renderChecklistItem(id, cm.name, cm.subject)}
+                    </div>
+                `;
+            });
+        }
+
+        window.deleteCustomMaterial = function(id) {
+            appState.customMaterials = appState.customMaterials.filter(x => x.id !== id);
+            saveState();
+            renderCustomMaterials();
+        };
+
+        
+        // 12. CHARTS & ANALYTICS
+        let subjectChartInstance = null;
+        let distChartInstance = null;
+
+        function renderCharts() {
+            const ctx1 = document.getElementById('subjectChart').getContext('2d');
+            const ctx2 = document.getElementById('distributionChart').getContext('2d');
+
+            if (subjectChartInstance) subjectChartInstance.destroy();
+            if (distChartInstance) distChartInstance.destroy();
+
+            subjectChartInstance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['TKA', 'SNBT', 'Japanese', 'English'],
+                    datasets: [{
+                        label: 'Completion %',
+                        data: [20, 35, 40, 55],
+                        backgroundColor: ['#8b5cf6', '#10b981', '#ef4444', '#3b82f6'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, ticks: { color: '#94a3b8' } },
+                        x: { ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+
+            distChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['TKA Master', 'SNBT Prep', 'Japanese JLPT', 'English CEFR'],
+                    datasets: [{
+                        data: [30, 25, 25, 20],
+                        backgroundColor: ['#8b5cf6', '#10b981', '#ef4444', '#3b82f6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } } }
+                }
+            });
+        }
+
+        
+        // 13. MODALS & EVENTS
+
+        // Global search & status filter listeners
+        document.getElementById('globalSearchInput').addEventListener('input', () => {
+            if (currentPage) switchPage(currentPage);
+        });
+
+        document.getElementById('globalStatusFilter').addEventListener('change', () => {
+            if (currentPage) switchPage(currentPage);
+        });
+
+        // Exam Modal
+        document.getElementById('addExamBtn').onclick = () => document.getElementById('examModal').classList.remove('hidden');
+        document.getElementById('examForm').onsubmit = (e) => {
+            e.preventDefault();
+            appState.exams.push({
+                id: 'e_' + Date.now(),
+                name: document.getElementById('examNameInput').value,
+                category: document.getElementById('examCatInput').value,
+                date: document.getElementById('examDateInput').value,
+                target: document.getElementById('examTargetInput').value,
+                notes: document.getElementById('examNotesInput').value
+            });
+            saveState();
+            document.getElementById('examModal').classList.add('hidden');
+            renderExams();
+        };
+
+        // Goal Modal
+        document.getElementById('quickGoalBtn').onclick = () => document.getElementById('goalModal').classList.remove('hidden');
+        document.getElementById('addGoalDashBtn').onclick = () => document.getElementById('goalModal').classList.remove('hidden');
+        document.getElementById('addGoalMainBtn').onclick = () => document.getElementById('goalModal').classList.remove('hidden');
+
+        document.getElementById('goalForm').onsubmit = (e) => {
+            e.preventDefault();
+            appState.dailyGoals.push({
+                id: 'g_' + Date.now(),
+                title: document.getElementById('goalTitleInput').value,
+                completed: false
+            });
+            saveState();
+            document.getElementById('goalModal').classList.add('hidden');
+            renderDashGoals();
+        };
+
+        // Custom Material Modal
+        document.getElementById('addCustomMaterialBtn').onclick = () => document.getElementById('customMatModal').classList.remove('hidden');
+        document.getElementById('customMatForm').onsubmit = (e) => {
+            e.preventDefault();
+            appState.customMaterials.push({
+                id: 'cm_' + Date.now(),
+                name: document.getElementById('cmatName').value,
+                subject: document.getElementById('cmatSubject').value,
+                level: document.getElementById('cmatLevel').value,
+                notes: document.getElementById('cmatNotes').value
+            });
+            saveState();
+            document.getElementById('customMatModal').classList.add('hidden');
+            renderCustomMaterials();
+        };
+
+        // Close modal buttons
+        document.querySelectorAll('.closeModalBtn').forEach(b => {
+            b.onclick = () => {
+                document.getElementById('examModal').classList.add('hidden');
+                document.getElementById('goalModal').classList.add('hidden');
+                document.getElementById('customMatModal').classList.add('hidden');
+            };
+        });
+
+        // Theme Toggle
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            document.body.classList.toggle('light');
+        }
+        document.getElementById('themeToggleDesktop').onclick = toggleTheme;
+        document.getElementById('themeToggleMobile').onclick = toggleTheme;
+
+        // Mobile Sidebar Toggle
+        document.getElementById('mobileMenuBtn').onclick = () => document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('closeMobileMenu').onclick = () => document.getElementById('sidebar').classList.add('-translate-x-full');
+
+        // Backup Export / Import
+        document.getElementById('exportDataBtn').onclick = () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `study_central_backup_${new Date().toISOString().split('T')[0]}.json`);
+            dlAnchorElem.click();
+        };
+
+        document.getElementById('importFileInput').onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    appState = JSON.parse(event.target.result);
+                    saveState();
+                    alert("Backup data imported successfully!");
+                    window.location.reload();
+                } catch (err) {
+                    alert("Invalid JSON backup file!");
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        // Resets
+        document.getElementById('resetAllBtn').onclick = () => {
+            if (confirm("Are you sure you want to RESET ALL STUDY DATA? This cannot be undone!")) {
+                localStorage.removeItem(STORAGE_KEY);
+                window.location.reload();
+            }
+        };
+
+        function updateGlobalStats() {
+            calculateGlobalProgress();
+        }
+
+        // Initialize Application
+        window.onload = function() {
+            rebuildStreakFromLogs();
+            saveState();
+            switchPage('dashboard');
+        };
+    </script>
+</body>
+</html>
